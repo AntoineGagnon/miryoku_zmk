@@ -1,0 +1,218 @@
+# Temper TPS43 "Floating" (right half)
+
+A trackpad hat for the Temper's **right half without a nice!view**. It plugs into Temper's empty
+nice!view header (J2), and an Azoteq TPS43-201A-S sits on top of it in a 3D-printed tray, above the
+nice!nano and overhanging the gap between the halves. The nice!nano stays in Temper's sockets
+untouched. No interposer, no soldering to Temper.
+
+| Hat, top (faces the trackpad) | Hat, bottom | Tray |
+| --- | --- | --- |
+| ![top](images/render-top.png) | ![bottom](images/render-bottom.png) | ![tray](images/tray.png) |
+
+- **Hat PCB:** 49.1 x 43.3 mm, 2 layers, **1.6 mm**, plain KiCad 10 project. ERC 0, DRC 0 at all
+  severities, 0 unconnected, 0 schematic parity issues.
+- **Tray:** `tray/tps43_tray.scad` (OpenSCAD, parametric) and a ready `tray/tps43_tray.stl`.
+- **Status:** not yet built. See [What is not verified](#what-is-not-verified).
+
+## Why the nice!view header
+
+With no nice!view on the right, Temper's J2 carries exactly what the trackpad needs, on better pins
+than the interposer gets:
+
+| Temper J2 | nice!nano | nRF52840 | Trackpad | TPS43 J1 pin |
+| --- | --- | --- | --- | --- |
+| 1 MOSI | D2 | P0.17 | SDA | 6 |
+| 2 SCK | D3 | P0.20 | SCL | 5 |
+| 3 VCC | VCC | | VDDHI (3.3 V) | 4 |
+| 4 GND | GND | | GND | 3 |
+| 5 CS | D1 | P0.06 | RDY | 1 |
+| | | | NRST, held high by R3 | 2 |
+
+- D2/D3 are the nice!nano's **default I2C pins** (`i2c0` in ZMK's nice!nano pinctrl), and all three
+  are full-drive pins, not the "low frequency" ones the interposer has to use.
+- There's no fifth GPIO on J2, so the trackpad's reset isn't under firmware control. R3 (10 k)
+  holds NRST high and the pad resets at power-up. The driver treats reset as optional.
+- J2 pin order was read from Temper's KiCad source for the right half (B-side jumpers). Your J2
+  jumpers and socket must be fitted, as they are if a nice!view was ever used on that half.
+
+## The stack
+
+```
+  cover sheet, 1 mm      <- glued to the TPS43's own adhesive, rests on the tray ledge
+  TPS43                  <- hangs from the cover, 1.5 mm clear of the hat
+  printed tray           <- 3.6 mm frame, screwed to the hat in three places
+  hat PCB, 1.6 mm        <- the tray's floor; parts and the FFC connector on its underside
+  5 Mill-Max pins        <- soldered in the hat, pointing down
+  5-pin Mill-Max 310 strip (riser) <- lifts the hat clear of the nice!nano
+  Temper's J2 socket
+```
+
+Approximate heights above Temper's PCB: hat underside ~5.8 mm, cover top ~11 mm. These depend on
+how deep the socket tails seat, so **measure** before you fit the bumper or pick the standoff length.
+
+It is held at three points:
+
+1. **J2 pins** (electrical, and the main support).
+2. **Temper's h2 standoff hole**, just south of J2: swap the bottom-plate screw there for an M2
+   male-female standoff the height of the hat's underside, then one M2 x 5 screw comes down through
+   the tray and the hat into it. The screw head sits in a counterbore and ends up hidden under the cover.
+3. **A rubber bumper** under the hat, resting on the nice!nano's blank side (marked on the hat's
+   bottom silkscreen), sized to the measured gap.
+
+### Where it sits
+
+Measured from Temper's KiCad source, mirrored for the right half:
+
+| Keeps clear of | How |
+| --- | --- |
+| Inner key column (keycap edge) | tray stops 0.5 mm short of it |
+| USB-C plug on the nice!nano | hat starts south of the plug; only the tray's thin north wall passes over it, ~0.5 mm above a standard plug |
+| Reset button and power switch | tray covers only the north edge of the reset button, its centre stays open; the power switch lever stays reachable from the side |
+| The gap between the halves | the pad overhangs Temper's inner edge by ~27 mm, so leave room between the halves |
+
+## FFC cable
+
+The cable runs from the TPS43's connector (underside of the pad, mounted at 45 degrees), lies flat
+in the 1.5 mm cavity, drops through the slot in the hat, and plugs into J2 (the FFC connector on the
+hat's underside, Hirose FH12, contacts facing up). J2 is wired **pin N = TPS43 J1 pin N**, but
+whether a given cable joins pin 1 to pin 1 depends on its type and folds. Buy both a same-side and
+an opposite-side 6-pin 0.5 mm cable, and **check with a meter before power**:
+
+1. Cable in at both ends, hat **not** plugged into Temper.
+2. Beep from the hat's J2 pin marked `1` (bottom silkscreen) to the TPS43 connector's pin-1 tail.
+3. It beeps: good. If it beeps on pin 6 instead, the run is mirrored: use the other cable type with a
+   half twist. Mirrored puts 3.3 V on the trackpad's GND pin.
+
+## BOM
+
+See the Mouser.ca BOM in `BOM.md`. Summary:
+
+| Ref | Qty | Part |
+| --- | --- | --- |
+| J1 | 5 | Mill-Max pins (as used to socket a nice!nano), soldered into the hat |
+| | 1 | 5-pin Mill-Max 310 socket strip (riser in Temper's J2) |
+| J2 | 1 | Hirose FH12-6S-0.5SH(55) |
+| R1, R2 | 2 | 4.7 k 0603 |
+| R3 | 1 | 10 k 0603 |
+| C1 | 1 | 1 uF 0603 X7R |
+| | 1 | Azoteq TPS43-201A-S |
+| | 1 each | 6-pin 0.5 mm FFC, same-side and opposite-side, ~50 mm |
+| | 1 | M2 male-female standoff, length to suit (buy 5 and 6 mm) |
+| | 3 | M2 x 5 screws |
+| | 1 | adhesive rubber bumper, ~2 mm tall |
+| | 1 | cover sheet 45.6 x 42.6 x 1.0 mm (acrylic, glass, or a copper-free FR4 PCB) |
+| | 1 | hat PCB (`fab/temper-tps43-floating-gerbers.zip`), printed tray |
+
+## Assembly
+
+1. **Hat, underside:** J2 (the FFC connector) first: flux, drag solder, check the 0.5 mm pins, and
+   solder both mounting tabs. Then R1, R2, R3, C1.
+2. **Hat pins:** push 5 Mill-Max pins through J1 from the underside, so they point down. To keep
+   them straight, plug them into the 310 riser strip while soldering. Solder on the top side, then
+   **trim them flush**: the pad sits only 1.5 mm above that face.
+3. **Cover and pad:** peel the TPS43's liner and stick it centred on the cover sheet, touch side to
+   the cover. This bond is effectively permanent, so line it up first.
+4. **Cable:** plug the FFC into the TPS43, pass it through the hat's slot, plug it into J2. Ring it
+   out (above).
+5. **Fit:** plug the riser into Temper's J2 socket and the hat into the riser. Measure the gap from
+   the hat's underside to the nice!nano and to the top of Temper's h2 hole. Fit the standoff at h2 and
+   the bumper.
+6. **Tray:** screw the tray to the hat with two M2 x 5 from underneath (west corners, self-tapping
+   into the bosses), then the third M2 x 5 from the top through the tray's h2 boss into the standoff.
+7. Drop the cover + pad into the tray. It rests on the ledge.
+
+**Printing the tray:** upside down (top face on the bed), no supports, PLA or PETG, 0.2 mm layers.
+All dimensions are parameters at the top of the `.scad`: pad tolerance, cavity height, cover
+thickness. Re-export with `openscad -o tray/tps43_tray.stl tray/tps43_tray.scad`.
+
+## ZMK firmware
+
+Driver: [`AYM1607/zmk-driver-azoteq-iqs5xx`](https://github.com/AYM1607/zmk-driver-azoteq-iqs5xx).
+With this repo's workflow, add `AYM1607/zmk-driver-azoteq-iqs5xx/main` to the `modules` input and
+keep `CONFIG_ZMK_POINTING=y`. Build the right half **without** `nice_view_adapter nice_view`:
+`shield="temper_right, temper_left nice_view_adapter nice_view"`.
+
+`config/temper_right.overlay` (peripheral):
+
+```dts
+/* Temper's i2c0 (pro_micro_i2c) is already enabled on D2/D3; the trackpad joins it. */
+&pro_micro_i2c {
+    status = "okay";
+    clock-frequency = <I2C_BITRATE_FAST>;
+
+    tps43: iqs5xx@74 {
+        compatible = "azoteq,iqs5xx";
+        reg = <0x74>;
+        rdy-gpios = <&pro_micro 1 GPIO_ACTIVE_HIGH>;   /* D1, J2's CS pin */
+        one-finger-tap;
+        two-finger-tap;
+        press-and-hold;
+        scroll;
+    };
+};
+
+/* temper.dtsi declares an SSD1306 OLED on this bus; there is none */
+&oled {
+    status = "disabled";
+};
+
+/* Temper's underglow SPI claims P0.06 (D1), which is RDY here */
+&spi3 {
+    status = "disabled";
+};
+
+/ {
+    split_inputs {
+        #address-cells = <1>;
+        #size-cells = <0>;
+        tps43_split: tps43_split@0 {
+            compatible = "zmk,input-split";
+            reg = <0>;
+            device = <&tps43>;
+        };
+    };
+};
+```
+
+`config/temper_left.overlay` (central, keeps its nice!view):
+
+```dts
+/ {
+    split_inputs {
+        #address-cells = <1>;
+        #size-cells = <0>;
+        tps43_split: tps43_split@0 {
+            compatible = "zmk,input-split";
+            reg = <0>;
+        };
+    };
+
+    tps43_listener: tps43_listener {
+        compatible = "zmk,input-listener";
+        device = <&tps43_split>;
+    };
+};
+```
+
+## What is not verified
+
+- **Heights.** The riser height, the nice!nano's top surface, and therefore the bumper and standoff
+  lengths, all come from datasheet numbers, not a built board. Measure at step 5.
+- **The TPS43's corner radius and connector position.** The datasheet doesn't dimension them. The
+  tray pocket allows 0.25 mm per side and a 3 mm corner radius; adjust `pad_r` / `tol` if the pad
+  doesn't drop in.
+- **Cable mapping.** See the FFC section. The meter check is mandatory.
+- **Stiffness.** A press on the part overhanging the gap tries to tip the whole thing over the J2
+  pins and the bumper, and it is held down mainly by the h2 screw (plus the pins' grip in the
+  socket). That should be fine for touches and taps; don't lean on it.
+- **Keycap height.** The pad sits roughly level with choc keycap tops. I couldn't confirm Temper's
+  exact keycap height.
+
+## Files
+
+| Path | What |
+| --- | --- |
+| `temper-tps43-floating.kicad_pro/.kicad_sch/.kicad_pcb` | the hat (stock KiCad libraries only) |
+| `tray/tps43_tray.scad`, `tray/tps43_tray.stl` | the printed tray |
+| `fab/` | gerbers, drill, zip for the fab, schematic PDF |
+| `images/` | renders |

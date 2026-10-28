@@ -1,0 +1,11 @@
+Manufacturer,Manufacturer Part Number,Quantity,Reference,Description
+Azoteq,TPS43-201A-S,1,,TPS43 trackpad module ZIF variant
+Hirose,FH12-6S-0.5SH(55),1,J2,6-pos 0.5 mm FFC connector bottom contact
+Mill-Max,310-93-105-41-001000,1,,5-pin 310 socket strip (riser)
+Mill-Max,3320-0-00-15-00-00-03-0,5,J1,Mill-Max pin 0.020 in
+Yageo,RC0603FR-074K7L,2,"R1,R2",4.7k 0603 1%
+Yageo,RC0603FR-0710KL,1,R3,10k 0603 1%
+Murata,GRM188R71C105KA12D,1,C1,1uF 0603 X7R 16V
+Molex,15166-0053,1,,FFC 6-pos 0.5 mm 51 mm same-side contacts
+Molex,15166-0054,1,,FFC 6-pos 0.5 mm 51 mm opposite-side contacts
+3M,SJ5302,1,,Bumpon 7.9 x 2.2 mm clear

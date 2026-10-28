@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "temper_tps43")(type "KiCad")(uri "${KIPRJMOD}/lib/temper_tps43.kicad_sym")(options "")(descr "Project-local parts for the Temper TPS43 interposer"))
+)
