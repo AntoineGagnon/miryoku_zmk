@@ -11,3 +11,11 @@ temper-tps43-interposer/*-backups/
 temper-tps43-interposer/*.kicad_pcb-bak
 temper-tps43-interposer/*.kicad_sch-bak
 temper-tps43-interposer/fp-info-cache
+
+# Same KiCad scratch files for the Floating trackpad hat.
+temper-tps43-floating/.history/
+temper-tps43-floating/*.kicad_prl
+temper-tps43-floating/*-backups/
+temper-tps43-floating/*.kicad_pcb-bak
+temper-tps43-floating/*.kicad_sch-bak
+temper-tps43-floating/fp-info-cache
