@@ -75,8 +75,14 @@ Measured from Temper's KiCad source, mirrored for the right half:
 The cable runs from the TPS43's connector (underside of the pad, mounted at 45 degrees), lies flat
 in the 1.5 mm cavity, drops through the slot in the hat, and plugs into J2 (the FFC connector on the
 hat's underside, Hirose FH12, contacts facing up). J2 is wired **pin N = TPS43 J1 pin N**, but
-whether a given cable joins pin 1 to pin 1 depends on its type and folds. Buy both a same-side and
-an opposite-side 6-pin 0.5 mm cable, and **check with a meter before power**:
+whether a given cable joins pin 1 to pin 1 depends on its type and folds. The closest published
+build, the [SoflePlus2 trackpad](https://xcmkb-docs.gitbook.io/doc/user-manual/sofleplus2/trackpad-assembly)
+(TPS43 above the PCB, cable through a slot), uses a 6-pin 0.5 mm, 5-6 cm "forward direction"
+(same-side, Type A) cable with the blue stiffener facing the same way at both ends, so try the
+same-side cable first. Their board's connector and pin numbering aren't published, so buy an
+opposite-side cable too, and **check with a meter before power**. **On this hat the opposite-side
+cable is the one that works** (verified on a built unit: the same-side cable gave no trackpad
+response, the opposite-side one worked right away):
 
 1. Cable in at both ends, hat **not** plugged into Temper.
 2. Beep from the hat's J2 pin marked `1` (bottom silkscreen) to the TPS43 connector's pin-1 tail.
@@ -102,6 +108,28 @@ See the Mouser.ca BOM in `BOM.md`. Summary:
 | | 1 | adhesive rubber bumper, ~2 mm tall |
 | | 1 | cover sheet 45.6 x 42.6 x 1.0 mm (acrylic, glass, or a copper-free FR4 PCB) |
 | | 1 | hat PCB (`fab/temper-tps43-floating-gerbers.zip`), printed tray |
+
+### Ordering it assembled (JLCPCB)
+
+`fab/jlc/` has everything JLCPCB's assembly service needs for the five SMD parts (J2, R1, R2, R3,
+C1). The J1 pins stay hand-soldered.
+
+| File | Upload as |
+| --- | --- |
+| `temper-tps43-floating-gerbers.zip` | Gerber |
+| `temper-tps43-floating-bom.csv` | BOM |
+| `temper-tps43-floating-cpl.csv` | CPL (pick and place) |
+
+1. Upload the gerbers: 2 layers, 1.6 mm, any colour. Turn on **PCB Assembly**, choose **Economic**,
+   and set the assembly side to **Bottom**.
+2. Upload the BOM and CPL. All four LCSC numbers match the BOM: C202118 (FH12), C23162 (4.7 k),
+   C25804 (10 k), C15849 (1 uF). The FH12 is an extended part, which adds a small setup fee.
+3. **Check the placement preview before paying.** Look hardest at J2: its cable opening should face north
+   (toward the FFC slot), with pin 1 at the west end, next to the `1` on the bottom silkscreen. JLC
+   often gets connector rotations wrong, so if it's off, rotate it in the preview. The 0603 parts
+   can go either way round.
+
+Fitted for you: J2, R1, R2, R3 and C1. You do steps 2 onward below.
 
 ## Assembly
 
@@ -129,7 +157,9 @@ thickness. Re-export with `openscad -o tray/tps43_tray.stl tray/tps43_tray.scad`
 
 Driver: [`AYM1607/zmk-driver-azoteq-iqs5xx`](https://github.com/AYM1607/zmk-driver-azoteq-iqs5xx).
 With this repo's workflow, add `AYM1607/zmk-driver-azoteq-iqs5xx/main` to the `modules` input and
-keep `CONFIG_ZMK_POINTING=y`. Build the right half **without** `nice_view_adapter nice_view`:
+keep `CONFIG_ZMK_POINTING=y` and add `CONFIG_I2C=y` (without the nice!view nothing else enables I2C,
+so the driver is silently skipped and the link fails with `undefined reference to __device_dts_ord_N`).
+Build the right half **without** `nice_view_adapter nice_view`:
 `shield="temper_right, temper_left nice_view_adapter nice_view"`.
 
 `config/temper_right.overlay` (peripheral):
@@ -215,4 +245,5 @@ keep `CONFIG_ZMK_POINTING=y`. Build the right half **without** `nice_view_adapte
 | `temper-tps43-floating.kicad_pro/.kicad_sch/.kicad_pcb` | the hat (stock KiCad libraries only) |
 | `tray/tps43_tray.scad`, `tray/tps43_tray.stl` | the printed tray |
 | `fab/` | gerbers, drill, zip for the fab, schematic PDF |
+| `fab/jlc/` | JLCPCB assembly upload: gerbers, BOM, CPL |
 | `images/` | renders |

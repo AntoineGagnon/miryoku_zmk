@@ -4,6 +4,8 @@ Quantities are for one build. **Mouser #** is filled in only where it was seen i
 other line links a mouser.ca search by manufacturer part number. To order everything at once,
 upload `BOM.csv` with Mouser's BOM tool (it matches on the MPN column), then check each match.
 
+If JLCPCB assembles the hat (see the README), skip J2, R1, R2, R3 and C1 here.
+
 | Ref | Qty | Manufacturer | MPN | Mouser # | Notes |
 | --- | --- | --- | --- | --- | --- |
 | (none) | 1 | Azoteq | TPS43-201A-S | 957-TPS43-201A | Mouser drops the `-S`. Seen on Mouser's regional sites; Canadian stock unknown. [search](https://www.mouser.ca/c/?q=TPS43-201A) |
