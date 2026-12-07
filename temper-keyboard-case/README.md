@@ -1,8 +1,10 @@
 # Temper keyboard case (with the TPS43 trackpad)
 
 A 3D-printed case for both Temper halves, for home FDM printing. The right half carries the
-floating TPS43 trackpad hat from `../temper-tps43-floating`. An optional tent raises the inner
-edges.
+floating TPS43 trackpad hat from `../temper-tps43-floating`. An optional bar slides into a slot
+under each half to tent it.
+
+![Both halves](img/case.png)
 
 All positions come from Temper's own KiCad file (`raeedcho/temper`, `pcb/temper.kicad_pcb`):
 the outline, the 7 M2 holes, the 18 switches, the reset button, the power switch and the
@@ -39,6 +41,21 @@ What's left open:
 Without a reset button, a power cycle only reboots. To flash, use the `U_BOOT` key in your
 Miryoku layers, or double-press reset through the pinhole if the firmware won't respond.
 
+![Exploded right half: tray, PCB, plate, spacer, hat, trackpad](img/exploded.png)
+
+## Tenting
+
+Each tray has a dovetail slot under the floor, open at the south end. A knife-rest bar slides
+in from the south and stops at the north end, lifting the inner edge to 10 degrees. Slide it
+out and the half sits flat on its feet again.
+
+On the left the slot is under the inner edge. On the right it's under the trackpad wing, so
+pressing the pad can't tip the half over.
+
+![Tented](img/tented.png)
+
+![The slot and the bar, from underneath](img/tent_slot.png)
+
 ## Parts
 
 Export with `openscad -D 'part="NAME"' -o stl/NAME.stl temper_case.scad`. All of them are
@@ -49,9 +66,10 @@ already in `stl/`.
 | `tray_left`, `tray_right` | as exported, floor down | no supports |
 | `plate_left`, `plate_right` | as exported, top face down, posts up | no supports |
 | `hat_spacer` | as exported | 1, right half only |
-| `tent_left`, `tent_right` | as exported | optional, 10 degrees; the tray drops in, the rim holds it |
+| `tent_bar_left`, `tent_bar_right` | as exported, standing on its end | optional, no supports. Left is 62 mm long and 21 mm tall, right is 37 mm and 26 mm |
 | `test_align_left/right` | as exported | test print, see below |
 | `test_plate` | as exported | test print, see below |
+| `test_slot` | as exported | test print, see below |
 
 PLA or PETG, 0.2 mm layers, 3 perimeters.
 
@@ -59,10 +77,10 @@ PLA or PETG, 0.2 mm layers, 3 perimeters.
 
 | Qty | Part |
 | --- | --- |
-| 14 | M2 heat-set inserts, 3.2 mm OD x 2 mm (holes are 3.0 mm, 3.4 mm deep) |
+| 14 | M2 heat-set inserts, 3.2 mm OD x 2 mm (holes are 3.0 mm, 3.8 mm deep) |
 | 13 | M2 x 8 pan or button head (7 left, 6 right) |
-| 3 | M2 x 14 (right: two up through the wing into the trackpad tray, one down at h2) |
-| 8 | small adhesive rubber feet (under the trays or the tents) |
+| 3 | M2 x 16 (right: two up through the wing into the trackpad tray, one down at h2) |
+| 8 | small adhesive rubber feet, at least 2.2 mm tall (taller than the 1.5 mm rails), e.g. 3M SJ5302. Keep them off the slot |
 
 The M2 male-female standoff and the old M2 x 4 / M2 x 6 trackpad screws aren't needed anymore.
 
@@ -74,6 +92,9 @@ The M2 male-female standoff and the old M2 x 4 / M2 x 6 trackpad screws aren't n
 2. **`test_plate`**: column 1 of the left plate (two switches, posts h5 and h6). Rest it on the
    PCB and push two switches through it into their sockets. They should click into the plate
    *and* bottom out in the sockets. If they float, change `plate_gap` (2.2 mm).
+3. **`test_slot`**: the north end of the left slot and a 15 mm piece of the bar. The bar should
+   slide in with light friction and not drop out when you turn it over. Too tight or too loose,
+   change `bar_clr` (0.2 mm per side).
 
 ## Before the full print, check these numbers
 
@@ -81,10 +102,11 @@ At the top of `temper_case.scad`:
 
 | Parameter | Default | What to measure |
 | --- | --- | --- |
-| `hat_gap` | 5.8 | PCB top to the hat's underside, with the riser fully seated. Sets the wing posts and the spacer |
+| `hat_gap` | 7.5 | PCB top to the hat's underside, from the M2 standoff that used to hold the hat at h2. Sets the wing posts (13.6 mm) and the spacer (4.1 mm) |
 | `under_h` | 2.5 | PCB underside to the floor. The hot-swap sockets need ~1.85 mm. Raise it if anything else hangs under the PCB |
 | `plate_gap` | 2.2 | from `test_plate` |
-| `tent_angle` | 10 | 10 degrees makes the tent ~24 mm tall at the inner edge on the left, ~29 mm on the right |
+| `tent_angle` | 10 | sets the bar heights. Re-export `tent_bar_left` and `tent_bar_right` for another angle, or print a few |
+| `bar_clr` | 0.2 | from `test_slot` |
 
 ## Assembly
 
@@ -92,13 +114,22 @@ At the top of `temper_case.scad`:
 2. Clip the switches into the plate, plug them into the PCB's sockets, and drop the PCB into
    the tray. M2 x 8 through every plate post (on the right, every post except h2).
 3. Right half: put the spacer on the plate at h2 and seat the hat on the riser, resting on the
-   two wing posts and the spacer. Two M2 x 14 go up from under the wing, through the posts and
-   the hat, into the trackpad tray's blind holes. One M2 x 14 goes down through the trackpad
+   two wing posts and the spacer. Two M2 x 16 go up from under the wing, through the posts and
+   the hat, into the trackpad tray's blind holes. One M2 x 16 goes down through the trackpad
    tray's counterbore, the hat, the spacer, the plate post and the PCB into the h2 insert.
 4. Keycaps.
+5. Feet: two along the outer edge and two near the inner edge, clear of the slot. To tent, slide
+   the bar in from the south until it stops.
 
 ## Regenerating the data
 
 ```
 python3 gen_data.py path/to/temper.kicad_pcb ../temper-tps43-floating/temper-tps43-floating.kicad_pcb
+```
+
+The images in `img/` come from the `render_pair`, `render_tented`, `render_exploded` and
+`render_slot` parts, for example:
+
+```
+openscad --render -D 'part="render_pair"' --imgsize=1600,800 --camera=150,40,0,50,0,0,430 -o img/case.png temper_case.scad
 ```
