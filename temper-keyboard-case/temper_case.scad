@@ -1,22 +1,23 @@
 // Temper keyboard case, both halves, with the TPS43 trackpad on the right and an optional slide-in tent bar.
 //
-// Per half: a tray (floor, walls, screw bosses with heat-set inserts) and a Choc V1 switch
-// plate. The PCB sits on the tray bosses, the plate sits on the PCB, and M2 x 8 screws go down
-// through the plate posts and the PCB into the inserts. That clamps everything. Like a stock
-// chocofi plate, the screw heads sit on the plate under the keycaps.
+// Per half: a bottom shell (floor, low walls, bosses with heat-set inserts, tent slot) and a top
+// shell (the Choc V1 switch plate is its top face, walls flush with it). The PCB sits on the
+// bosses, the top shell sits on the PCB, and M2 x 8 screws go down through the top shell posts
+// and the PCB into the inserts.
 //
-// Right half: the tray grows a wing under the trackpad overhang. Two posts on the wing and a
-// spacer at h2 carry the hat, so the J2 pins carry only signals. Finger pressure on the pad
-// goes pad -> tray -> hat -> posts -> desk.
+// Right half: a trackpad holder covers the hat, the riser and the nice!nano, and the pad slots
+// into it from below, under a 0.2 mm skin. Past the board's inner edge it overhangs, like
+// finestedm's. It sits on the top shell, hooks over the outside of the inner wall, and is screwed
+// down at h2 and H1. A neck runs from the pad down onto the top shell beside the thumb key.
 //
 // All geometry comes from Temper's KiCad file (temper_data.scad, made by gen_data.py).
 // Frame: left half seen from above. The right half is the mirror image.
 //
 // Export one part at a time, for example:
-//   openscad -D 'part="tray_left"' -o stl/tray_left.stl temper_case.scad
-// Parts: tray_left, tray_right, plate_left, plate_right, hat_spacer, tent_bar_left, tent_bar_right,
-//        test_align_left, test_align_right, test_plate, test_slot, assembly_left, assembly_right
-// Renders: render_pair, render_tented, render_exploded, render_slot
+//   openscad -D 'part="top_left"' -o stl/top_left.stl temper_case.scad
+// Parts: bottom_left, bottom_right, top_left, top_right, holder, hat_spacer,
+//        tent_bar (print 2), test_align_left, test_align_right, test_plate, test_slot
+// Renders: render_pair, render_tented, render_exploded, render_slot, assembly_left, assembly_right
 
 include <temper_data.scad>
 
@@ -24,28 +25,30 @@ part = "assembly_right";
 
 /* [Stack] */
 floor_t = 2.0;
-under_h = 2.5;       // PCB underside to tray floor (hot-swap sockets are ~1.85 mm)
+under_h = 2.5;       // PCB underside to the floor (hot-swap sockets are ~1.85 mm)
 pcb_t = 1.6;
-plate_gap = 2.2;     // PCB top to plate underside, Choc V1. Check with test_plate
+plate_gap = 2.2;     // PCB top to the switch plate underside, Choc V1. Check with test_plate
 plate_t = 1.2;       // Choc V1 plate thickness
-top_h = 6.0;         // tray wall height above the PCB top
 hat_gap = 7.5;       // PCB top to the trackpad hat underside: the M2 standoff that held it at h2
 
 /* [Fit] */
 clr = 0.4;           // PCB edge to wall
 wall = 2.4;
-corner = 1.0;        // outside corner rounding
-plate_clr = 0.3;     // plate edge to wall
+corner = 1.0;        // outside corner rounding, seen from above
+edge_r = 1.2;        // rounding on the top edges
+h_edge_r = 1.5;      // rounding on the holder's top edge
 cut = 13.9;          // Choc V1 plate cutout (13.8 nominal + print tolerance)
+tongue_h = 1.0;      // bottom shell tongue into the top shell
+tongue_clr = 0.15;
 
 /* [Hardware] M2 x 3.2 OD x 2 mm heat-set inserts */
 insert_hole_d = 3.0;
 insert_depth = 3.8;  // deep enough for the M2 x 16 at h2 to bottom out past the insert
 screw_clear = 2.4;
-head_d = 4.4;        // counterbore for the wing screws (from below)
+head_d = 4.4;        // counterbores for pan / button heads
 head_h = 1.8;
-boss_r = 2.6;        // tray bosses under the PCB (sockets are >= 2.9 mm away)
-post_r = 2.6;        // plate posts above the PCB
+boss_r = 2.6;        // bosses under the PCB (sockets are >= 2.9 mm away)
+post_r = 2.6;        // top shell posts down to the PCB
 post_r_tight = 1.95; // h5, h6, h7 sit 2.2 mm from a switch cutout
 tight_posts = ["h5", "h6", "h7"];
 
@@ -57,11 +60,25 @@ pwr_w = 8;           // power switch lever notch
 pwr_h = 3.0;
 win_m = 0.6;         // margin around the nice!nano
 
-/* [Trackpad wing, right half] */
-wing_r = 4.0;        // wing outline around the two hat posts
-wing_post_r = 3.0;
-wing_rim = 4.0;      // rim height; stays below the power switch lever
-rib_w = 2.0;
+/* [Trackpad holder, right half] */
+pad = [43.3, 40.3];  // Azoteq datasheet, +/- 0.2
+pad_r = 3.0;
+pad_t = 1.13;        // 1.0 mm PCB + 0.13 mm adhesive
+pad_tol = 0.25;
+pad_cavity = 2.1;    // under the pad: components and the FFC connector
+skin = 0.2;          // one layer
+hat_t = 1.6;
+hat_clr = 0.3;
+h_wall = 1.6;        // holder walls
+h_wall_w = 1.0;      // west wall under the hat: the nice!nano is 1.4 mm inside the hat edge
+h_wall_s = 0.9;      // south wall around the hat
+h_r = 3.0;           // holder corner radius, seen from above
+pilot_d = 1.7;       // M2 self-tapping, the hat's two overhang screws into the holder
+h_lip = 0.8;         // the holder's rim comes this far down past the hat's underside
+hook_t = 1.6;        // the holder hooks over the outside of the case's inner wall
+neck_gap = 1.5;      // neck edge to the thumb keycap
+neck_steps = 60;
+neck_reach = 17;     // how far the fillet spreads from the lobe (the H1 screw needs it 3.1 mm thick)
 
 /* [Tent] slide-in bar under the inner edge */
 tent_angle = 10;     // degrees, inner edge up
@@ -77,24 +94,41 @@ bar_base = 26;       // bar width on the desk
 slot_x_left = 100;   // under the inner edge, clear of the thumb cluster
 slot_end_left = 78;  // the slot stops 5 mm short of the north wall
 bar_len_left = 62;
-slot_x_right = 127;  // under the trackpad wing, so pressing the pad can't tip the half
-slot_end_right = 76;
-bar_len_right = 37;
+slot_x_right = 100;  // same as the left, so one bar fits both halves
+slot_end_right = 78;
+bar_len_right = 62;
 
 $fn = 40;
 
 // ---- levels
-z_pcb_bot = floor_t + under_h;
+z_split = floor_t + under_h;          // bottom / top shell joint, at the PCB underside
+z_pcb_bot = z_split;
 z_pcb_top = z_pcb_bot + pcb_t;
 z_plate = z_pcb_top + plate_gap;
-z_plate_top = z_plate + plate_t;
-z_wall_top = z_pcb_top + top_h;
+z_deck = z_plate + plate_t;           // top face of the top shell
 z_hat = z_pcb_top + hat_gap;
+z_hat_top = z_hat + hat_t;
+z_skin = z_hat_top + pad_cavity + pad_t;
+z_holder = z_skin + skin;             // top face of the trackpad
 
 bx = max([for (p = board_outline) p[0]]);
-by = max([for (p = board_outline) p[1]]);
 h2 = holes[search(["h2"], hole_names)[0]];
+H1 = holes[search(["H1"], hole_names)[0]];
 pad_c = hat_holes[0] + [-23.4, -14.85];   // TPS43 centre, from the hat's H1
+pocket = pad + [2 * pad_tol, 2 * pad_tol];
+
+hat_x0 = min([for (p = hat_outline) p[0]]);
+hat_x1 = max([for (p = hat_outline) p[0]]);
+hat_y1 = max([for (p = hat_outline) p[1]]);
+hat_y0 = min([for (p = hat_outline) if (p[0] > hat_x0 + 10) p[1]]);     // south edge, east of the tab
+tab_y0 = min([for (p = hat_outline) p[1]]);                             // the tab down to h2
+
+// holder footprint: flush with the hat on the west (the keys are 0.8 mm away), a thin wall on the
+// south (the power switch lever is just south of it), wrapping it on the north and the east
+hx0 = hat_x0;
+hx1 = hat_x1 + hat_clr + h_wall;
+hy0 = hat_y0 - hat_clr - h_wall_s;
+hy1 = max(hat_y1 + hat_clr + h_wall, pad_c[1] + pocket[1] / 2 + h_wall);
 
 function is_tight(n) = len([for (t = tight_posts) if (t == n) 1]) > 0;
 function prad(i) = is_tight(hole_names[i]) ? post_r_tight : post_r;
@@ -103,113 +137,183 @@ function prad(i) = is_tight(hole_names[i]) ? post_r_tight : post_r;
 module board2d() { polygon(board_outline); }
 module pocket2d() { offset(delta = clr) board2d(); }
 module outer2d() { offset(r = corner) offset(delta = clr + wall - corner) board2d(); }
-module plate2d() { offset(delta = clr - plate_clr) board2d(); }
 module hat2d() { polygon(hat_outline); }
+module rrect2d(x0, y0, x1, y1, r) { translate([x0 + r, y0 + r]) offset(r = r) square([x1 - x0 - 2 * r, y1 - y0 - 2 * r]); }
+module holder2d() { rrect2d(hx0, hy0, hx1, hy1, h_r); }
+module pad_pocket2d() { translate(pad_c) offset(r = pad_r) square(pocket - [2 * pad_r, 2 * pad_r], center = true); }
 
-module wing2d() {
-    hull() {
-        translate(hat_holes[0]) circle(r = wing_r);
-        translate(hat_holes[1]) circle(r = wing_r);
-        translate([bx, hat_holes[1][1] - wing_r])
-            square([0.01, hat_holes[0][1] - hat_holes[1][1] + 2 * wing_r]);
-    }
-}
-
-module case2d(right) { outer2d(); if (right) wing2d(); }
+module case2d(right) { outer2d(); }
+module case_inner2d(right) { pocket2d(); }
 
 module switch_cuts2d() {
     for (s = switches) translate([s[0], s[1]]) rotate(s[2]) square(cut, center = true);
 }
 
-// open the plate over the nice!nano, J2 and the battery pads, out to the plate's edges
+// open the top over the nice!nano, J2 and the battery pads, inside the walls
 module window2d() {
-    translate([mcu[0] - 9 - win_m, nv_header[1] - 2.0]) square([100, 100]);
+    intersection() {
+        pocket2d();
+        translate([mcu[0] - 9 - win_m, nv_header[1] - 2.0]) square([100, 100]);
+    }
 }
 
-// ---- tray
-module usb_cut() {
+// extrude with the top edge rounded (stepped, prints fine with supports face down)
+module round_top(z0, z1, r, n = 10) {
+    translate([0, 0, z0]) linear_extrude(z1 - z0 - r) children();
+    for (i = [0 : n - 1]) {
+        a0 = 90 * i / n;
+        a1 = 90 * (i + 1) / n;
+        translate([0, 0, z1 - r + r * sin(a0) - 0.001])
+            linear_extrude(r * (sin(a1) - sin(a0)) + 0.002) offset(r = -r * (1 - cos(a1))) children();
+    }
+}
+
+// ---- openings
+module usb_cut(z1 = 50) {
     translate([mcu[0] - usb_w / 2, mcu[1] + 16.5 - 1, z_pcb_top - usb_below])
-        cube([usb_w, 50, 50]);
+        cube([usb_w, 50, z1 - (z_pcb_top - usb_below)]);
 }
 module pwr_cut() {
-    // only through the inner wall, so it never reaches the wing posts
     translate([power_sw[0], power_sw[1] - pwr_w / 2, z_pcb_top - 0.5])
         cube([bx + clr + wall + 0.5 - power_sw[0], pwr_w, pwr_h + 0.5]);
 }
 
-module wing() {
-    difference() {
-        union() {
-            linear_extrude(floor_t) wing2d();
-            linear_extrude(wing_rim) difference() { wing2d(); offset(delta = -1.6) wing2d(); }
-            for (i = [0, 1]) {
-                translate(hat_holes[i]) cylinder(r = wing_post_r, h = z_hat);
-                // rib from each post back to the tray wall
-                translate([bx, hat_holes[i][1] - rib_w / 2, 0])
-                    cube([hat_holes[i][0] - bx, rib_w, z_pcb_top]);
-            }
-            // rib joining the two posts
-            translate([hat_holes[0][0] - rib_w / 2, hat_holes[1][1], 0])
-                cube([rib_w, hat_holes[0][1] - hat_holes[1][1], z_pcb_top]);
-        }
-        for (i = [0, 1]) {
-            translate([hat_holes[i][0], hat_holes[i][1], -1]) cylinder(d = screw_clear, h = z_hat + 2);
-            translate([hat_holes[i][0], hat_holes[i][1], -1]) cylinder(d = head_d, h = head_h + 1);
-        }
+// ---- bottom shell: floor, walls up to the PCB underside, bosses, tent slot
+module tongue2d(right) {
+    intersection() {
+        difference() { offset(delta = -wall / 2) outer2d(); pocket2d(); }
+        difference() { case2d(right); case_inner2d(right); }
     }
 }
 
-module tray(right) {
+module bottom(right) {
     difference() {
         union() {
-            difference() {
-                linear_extrude(z_wall_top) outer2d();
-                translate([0, 0, floor_t]) linear_extrude(z_wall_top) pocket2d();
-            }
+            linear_extrude(floor_t) case2d(right);
+            linear_extrude(z_split) difference() { case2d(right); case_inner2d(right); }
+            translate([0, 0, z_split - 0.01]) linear_extrude(tongue_h + 0.01) tongue2d(right);
             for (h = holes) translate([h[0], h[1], floor_t - 0.01]) cylinder(r = boss_r, h = under_h + 0.01);
         }
         for (h = holes) translate([h[0], h[1], z_pcb_bot - insert_depth]) cylinder(d = insert_hole_d, h = insert_depth + 1);
         usb_cut();
-        pwr_cut();
-        // under the hat the walls stop short of it
-        if (right) translate([0, 0, z_hat - 0.4]) linear_extrude(50) offset(r = 0.6) hat2d();
-    }
-    // the wing goes on after the cuts, so its posts keep their full height
-    if (right) difference() {
-        wing();
-        translate([0, 0, floor_t]) linear_extrude(z_wall_top) pocket2d();
     }
     slot_rails(right);
 }
 
-// ---- plate, modelled in place (z_plate .. z_plate_top, posts down to the PCB)
-module plate(right) {
+// ---- top shell: switch plate on top, walls down to the PCB underside, posts down to the PCB
+module top(right) {
     difference() {
         union() {
-            translate([0, 0, z_plate]) linear_extrude(plate_t) plate2d();
+            difference() {
+                round_top(z_split, z_deck, edge_r) outer2d();
+                translate([0, 0, z_split - 1]) linear_extrude(z_plate - z_split + 1) pocket2d();
+            }
             for (i = [0 : len(holes) - 1])
                 translate([holes[i][0], holes[i][1], z_pcb_top]) cylinder(r = prad(i), h = plate_gap + 0.01);
         }
         translate([0, 0, z_plate - 1]) linear_extrude(plate_t + 2) { switch_cuts2d(); window2d(); }
         translate([reset_sw[0], reset_sw[1], z_plate - 1]) cylinder(d = reset_d, h = plate_t + 2);
         for (h = holes) translate([h[0], h[1], z_pcb_top - 1]) cylinder(d = screw_clear, h = plate_gap + plate_t + 2);
+        // the bottom shell's tongue
+        translate([0, 0, z_split - 0.01]) linear_extrude(tongue_h + 0.2)
+            offset(delta = tongue_clr) tongue2d(right);
+        usb_cut();
+        pwr_cut();
     }
 }
 
-// ---- hat spacer at h2 (right half): plate top to hat underside
+// ---- trackpad holder (right half)
+// The neck: a lobe at full height covers the hat's tab (h2 and its spacer), and a fillet flows
+// from the lobe down onto the top shell toward the thumb key. Height drops with the distance from
+// the lobe along a smoothstep, cut off neck_gap short of the thumb keycap.
+thumb = switches[len(switches) - 1];
+function rot(p, a) = [p[0] * cos(a) - p[1] * sin(a), p[0] * sin(a) + p[1] * cos(a)];
+// point on the line neck_gap outside the thumb keycap's north-east edge, at local y = ly
+function thumb_line(ly) = [thumb[0], thumb[1]] + rot([-8.75 - neck_gap, ly], thumb[2]);
+function line_y_at(x) = let (p0 = thumb_line(0), p1 = thumb_line(1), t = (x - p0[0]) / (p1[0] - p0[0]))
+    p0[1] + t * (p1[1] - p0[1]);
+neck_x0 = hx0;
+neck_x1 = bx + clr + wall;
+lobe_y0 = tab_y0 - hat_clr - h_wall;     // south edge of the lobe, past the hat's tab
+lobe_x1 = 103;                           // east end of the lobe
+lobe_r = 3;
+function smooth_inv(s) = 0.5 - sin(asin(1 - 2 * s) / 3);   // inverse of 3u^2 - 2u^3
+
+module lobe2d() {
+    hull() {
+        translate([neck_x0, lobe_y0]) square([0.01, hy0 + 3 - lobe_y0]);
+        translate([lobe_x1 - lobe_r, lobe_y0 + lobe_r]) circle(r = lobe_r);
+        translate([lobe_x1 - lobe_r, hy0 + 3 - 0.01]) square([lobe_r, 0.01]);
+    }
+}
+module neck_bound2d() {
+    intersection() {
+        polygon([[neck_x0, line_y_at(neck_x0)], [neck_x1, line_y_at(neck_x1)], [neck_x1, hy0 + 3], [neck_x0, hy0 + 3]]);
+        offset(delta = -0.4) outer2d();
+    }
+}
+module neck() {
+    for (k = [1 : neck_steps]) {
+        zk = z_deck + (z_holder - z_deck) * k / neck_steps;
+        d = neck_reach * (1 - smooth_inv(k / neck_steps));
+        translate([0, 0, z_deck - 1]) linear_extrude(zk - z_deck + 1)
+            intersection() { offset(r = max(d, 0.001)) lobe2d(); neck_bound2d(); }
+    }
+}
+
+module hook2d() {
+    intersection() {
+        holder2d();
+        difference() { offset(delta = 0.1 + hook_t) outer2d(); offset(delta = 0.1) outer2d(); }
+        translate([0, power_sw[1] + pwr_w / 2 + 0.6]) square([500, 500]);   // clear of the power switch notch
+    }
+}
+module holder_inner2d() { rrect2d(hx0 + h_wall_w, hy0 + h_wall_s, hx1 - h_wall, hy1 - h_wall, h_r - 1); }
+
+module holder() {
+    difference() {
+        union() {
+            // the slab: pad pocket over the hat, with a rim down past the hat's underside
+            round_top(z_hat - h_lip, z_holder, h_edge_r) holder2d();
+            // over the board: the skirt down to the top shell, hiding the riser and the nice!nano
+            translate([0, 0, z_deck]) linear_extrude(z_hat - z_deck + 0.01) intersection() { holder2d(); outer2d(); }
+            // past the board: hooks over the outside of the inner wall, down to the shell joint
+            translate([0, 0, z_split]) linear_extrude(z_hat - z_split + 0.01) hook2d();
+            neck();
+        }
+        translate([0, 0, z_split - 1]) linear_extrude(z_deck - z_split + 1) offset(delta = 0.1) outer2d();
+        // hollow up to the hat underside: over the board all the way down, past it only the rim
+        translate([0, 0, z_deck - 1]) linear_extrude(z_hat - z_deck + 1) intersection() { holder_inner2d(); offset(delta = 0.1) outer2d(); }
+        translate([0, 0, z_hat - h_lip - 1]) linear_extrude(h_lip + 1) difference() { holder_inner2d(); offset(delta = 0.1 + hook_t) outer2d(); }
+        translate([h2[0], h2[1], z_deck - 1]) cylinder(r = post_r + 0.3, h = z_hat - z_deck + 1);
+        translate([0, 0, z_deck - 1]) linear_extrude(z_hat - z_deck + 1) offset(delta = -h_wall) lobe2d();
+        // the hat, the pad pocket (the hat is its floor), the screws
+        translate([0, 0, z_hat - 0.01]) linear_extrude(hat_t + 0.02) offset(delta = hat_clr) hat2d();
+        translate([0, 0, z_hat_top - 0.01]) linear_extrude(z_skin - z_hat_top + 0.01) pad_pocket2d();
+        for (i = [0, 1]) translate([hat_holes[i][0], hat_holes[i][1], z_hat_top - 1]) cylinder(d = pilot_d, h = z_skin - z_hat_top + 1);
+        translate([hat_holes[2][0], hat_holes[2][1], 0]) cylinder(d = screw_clear, h = 50);
+        translate([hat_holes[2][0], hat_holes[2][1], z_hat_top + 2.0]) cylinder(d = head_d, h = 50);
+        translate([H1[0], H1[1], 0]) cylinder(d = screw_clear, h = 50);
+        translate([H1[0], H1[1], z_deck + 1.5]) cylinder(d = head_d, h = 50);
+        translate([reset_sw[0], reset_sw[1], 0]) cylinder(d = reset_d, h = 50);
+        usb_cut(z_hat_top - 0.01);
+    }
+}
+
+// ---- hat spacer at h2 (right half): top shell to hat underside, inside the holder
 module hat_spacer() {
     difference() {
-        cylinder(r = post_r, h = z_hat - z_plate_top);
+        cylinder(r = post_r, h = z_hat - z_deck);
         translate([0, 0, -1]) cylinder(d = screw_clear, h = 20);
     }
 }
 
-// ---- tent: a dovetail rail under the floor near the inner edge (under the wing on the right),
+// ---- tent: a dovetail rail under the floor near the inner edge,
 // open at the south end. A knife-rest bar slides in from the south and stops at the north end.
 function slot_x(right) = right ? slot_x_right : slot_x_left;
 function slot_end(right) = right ? slot_end_right : slot_end_left;
 function bar_len(right) = right ? bar_len_right : bar_len_left;
-x_pivot = -clr - wall + foot_inset;   // outer-edge feet, the tray tilts about them
+x_pivot = -clr - wall + foot_inset;   // outer-edge feet, the half tilts about them
 
 module slot_rails(right) {
     xc = slot_x(right);
@@ -225,7 +329,7 @@ module slot_rails(right) {
     }
 }
 
-// profile in the tray frame: x across the slot, z up. The desk plane passes under the outer feet.
+// profile in the case frame: x across the slot, z up. The desk plane passes under the outer feet.
 function z_desk(x) = -foot_h - (x - x_pivot) * tan(tent_angle);
 function bar_profile(right) = let (
     xc = slot_x(right),
@@ -238,7 +342,6 @@ function bar_profile(right) = let (
     [xc - w1 / 2, -bar_tip], [xc - w0 / 2, -rail_h], [xc - top, -rail_h]
 ];
 
-// in place, for the renders
 module tent_bar_in_place(right) {
     translate([0, slot_end(right), 0]) rotate([90, 0, 0]) linear_extrude(bar_len(right)) polygon(bar_profile(right));
 }
@@ -255,25 +358,27 @@ module test_align() {
     for (h = holes) translate([h[0], h[1], 0]) cylinder(d = 2.0, h = 5.5);
 }
 
-// a column-1 section of the left plate (SW1, SW6, posts h5 and h6) and the tray wall next to it
+// a column-1 section of the left top shell (SW1, SW6, posts h5 and h6) with the wall next to it
 module test_plate() {
     intersection() {
-        union() { plate(false); }
+        top(false);
         translate([-10, 36, 0]) cube([31, 40, 50]);
     }
 }
 
 // ---- output
-module mirror_if(m) { if (m) mirror([1, 0, 0]) children(); else children(); }
-module plate_print(right) { rotate([180, 0, 0]) translate([0, 0, -z_plate_top]) plate(right); }
+module face_down(z) { rotate([180, 0, 0]) translate([0, 0, -z]) children(); }
 
-if (part == "tray_left") tray(false);
-if (part == "tray_right") mirror([1, 0, 0]) tray(true);
-if (part == "plate_left") plate_print(false);
-if (part == "plate_right") mirror([1, 0, 0]) plate_print(true);
+if (part == "bottom_left") bottom(false);
+if (part == "bottom_right") mirror([1, 0, 0]) bottom(true);
+if (part == "top_left") face_down(z_deck) top(false);
+if (part == "top_right") mirror([1, 0, 0]) face_down(z_deck) top(true);
+if (part == "holder") mirror([1, 0, 0]) face_down(z_holder) holder();
 if (part == "hat_spacer") hat_spacer();
-if (part == "tent_bar_left") tent_bar(false);
-if (part == "tent_bar_right") tent_bar(true);
+if (part == "tent_bar") tent_bar(false);
+if (part == "test_align_left") test_align();
+if (part == "test_align_right") mirror([1, 0, 0]) test_align();
+if (part == "test_plate") face_down(z_deck) test_plate();
 if (part == "test_slot") {
     // the last 20 mm of the left slot with its floor, and a 15 mm piece of the left bar
     intersection() {
@@ -282,26 +387,30 @@ if (part == "test_slot") {
     }
     translate([slot_x_left + 30, slot_end_left, 0]) linear_extrude(15) translate([-slot_x_left, 0]) polygon(bar_profile(false));
 }
-if (part == "test_align_left") test_align();
-if (part == "test_align_right") mirror([1, 0, 0]) test_align();
-if (part == "test_plate") rotate([180, 0, 0]) translate([0, 0, -z_plate_top]) test_plate();
 
+// ---- renders
+c_case = "#34383c";
+c_caps = "#e4e2dc";
+module keycaps() {
+    color(c_caps) for (s = switches)
+        translate([s[0], s[1], z_deck + 2.0]) rotate(s[2]) translate([-8.75, -8.25, 0])
+            linear_extrude(3.0, scale = 0.94) square([17.5, 16.5]);
+}
 module assembly(right) {
-    color("SlateGray") tray(right);
-    color("DarkGreen", 0.9) translate([0, 0, z_pcb_bot]) linear_extrude(pcb_t) board2d();
-    color("Gainsboro") plate(right);
-    color("DimGray", 0.8) for (s = switches)
-        translate([s[0], s[1], z_pcb_top]) rotate(s[2]) translate([-8.75, -8.25, 5.0]) cube([17.5, 16.5, 2.5]);
+    color(c_case) bottom(right);
+    color("DarkGreen") translate([0, 0, z_pcb_bot]) linear_extrude(pcb_t) board2d();
+    color(c_case) top(right);
+    keycaps();
+    if (!right) color("#111") translate([mcu[0] - 9, mcu[1] - 16.5, z_deck + 2]) cube([18, 33, 1.6]);
     if (right) {
-        color("Orange") translate([h2[0], h2[1], z_plate_top]) hat_spacer();
-        color("DarkGreen", 0.9) translate([0, 0, z_hat]) linear_extrude(1.6) hat2d();
-        color("Ivory") translate([pad_c[0] - 23.1, pad_c[1] - 21.6, z_hat + 1.6]) cube([46.2, 43.2, 3.43]);
+        color("Orange") translate([h2[0], h2[1], z_deck]) hat_spacer();
+        color("DarkGreen") translate([0, 0, z_hat]) linear_extrude(hat_t) hat2d();
+        color(c_case) holder();
     }
 }
 if (part == "assembly_left") assembly(false);
 if (part == "assembly_right") mirror([1, 0, 0]) assembly(true);
 
-// README renders: both halves side by side, flat or on the tents
 module feet(right) {
     color("Black") for (p = [[x_pivot, 30], [x_pivot, 64], [slot_x_left - 14, 20], [slot_x_left - 14, 72]])
         translate([p[0], p[1], -foot_h]) cylinder(d = 7.9, h = foot_h);
@@ -317,18 +426,21 @@ module tented(right) {
 pair_dx = 300;
 if (part == "render_pair") { flat(false); translate([pair_dx, 0, 0]) mirror([1, 0, 0]) flat(true); }
 if (part == "render_tented") { tented(false); translate([pair_dx, 0, 0]) mirror([1, 0, 0]) tented(true); }
+if (part == "render_right") mirror([1, 0, 0]) flat(true);
 if (part == "render_slot") rotate([0, 180, 0]) {
-    color("SlateGray") tray(false);
+    color(c_case) bottom(false);
     color("Peru") translate([0, -80, 0]) tent_bar_in_place(false);
 }
 if (part == "render_exploded") mirror([1, 0, 0]) {
-    color("SlateGray") tray(true);
-    color("DarkGreen", 0.9) translate([0, 0, z_pcb_bot + 25]) linear_extrude(pcb_t) board2d();
-    color("Gainsboro") translate([0, 0, 50]) plate(true);
-    color("Orange") translate([h2[0], h2[1], z_plate_top + 70]) hat_spacer();
-    color("DarkGreen", 0.9) translate([0, 0, z_hat + 75]) linear_extrude(1.6) hat2d();
-    color("Ivory") translate([pad_c[0] - 23.1, pad_c[1] - 21.6, z_hat + 95]) cube([46.2, 43.2, 3.43]);
+    color(c_case) bottom(true);
+    color("DarkGreen") translate([0, 0, z_pcb_bot + 20]) linear_extrude(pcb_t) board2d();
+    color(c_case) translate([0, 0, 40]) top(true);
+    color("Orange") translate([h2[0], h2[1], z_deck + 60]) hat_spacer();
+    color("DarkGreen") translate([0, 0, z_hat + 65]) linear_extrude(hat_t) hat2d();
+    color(c_case) translate([0, 0, 90]) holder();
 }
 
-echo(str("levels: pcb ", z_pcb_bot, "-", z_pcb_top, ", plate ", z_plate, "-", z_plate_top,
-         ", wall top ", z_wall_top, ", hat underside ", z_hat));
+echo(str("levels: pcb ", z_pcb_bot, "-", z_pcb_top, ", deck ", z_plate, "-", z_deck,
+         ", hat ", z_hat, "-", z_hat_top, ", holder top ", z_holder));
+echo(str("holder footprint x ", hx0, "-", hx1, ", y ", hy0, "-", hy1, ", lobe south y ", lobe_y0,
+         ", neck south y at west/east ", line_y_at(neck_x0), " / ", line_y_at(neck_x1)));
