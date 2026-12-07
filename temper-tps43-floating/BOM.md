@@ -28,8 +28,8 @@ the 0.5 mm pitch one; 15167 is 1.0 mm and won't fit.
 | --- | --- | --- |
 | 1 | Hat PCB, 2 layers, 1.6 mm | upload `fab/temper-tps43-floating-gerbers.zip` to JLCPCB / PCBWay |
 | 1 | Printed tray | `tray/tps43_tray.stl`, PLA or PETG |
-| 1 | Cover sheet 45.6 x 42.6 x 1.0 mm | 1 mm acrylic or glass cut to size, or order a 1.0 mm FR4 PCB with no copper (matte black mask looks good) |
-| 3 | M2 x 5 screws (pan or button head) | any hardware assortment |
+| 2 | M2 x 4 screws (pan or button head) | any hardware assortment; west corners, blind holes in the tray |
+| 1 | M2 x 6 screw (pan or button head) | any hardware assortment; h2 boss, from the top |
 | 1 each | M2 male-female standoff, 5 mm and 6 mm | any hardware assortment; pick after measuring at h2 |
 
 Mouser does stock M2 hardware (Würth, Keystone, Harwin), but I couldn't confirm specific M2

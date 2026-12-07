@@ -38,24 +38,25 @@ than the interposer gets:
 ## The stack
 
 ```
-  cover sheet, 1 mm      <- glued to the TPS43's own adhesive, rests on the tray ledge
-  TPS43                  <- hangs from the cover, 1.5 mm clear of the hat
-  printed tray           <- 3.6 mm frame, screwed to the hat in three places
+  tray skin, 0.2 mm      <- one printed layer, the touch surface, part of the tray
+  TPS43                  <- slotted in from below, stuck to the skin with its own adhesive,
+                            2.1 mm clear of the hat
+  printed tray           <- 3.4 mm frame, screwed to the hat in three places
   hat PCB, 1.6 mm        <- the tray's floor; parts and the FFC connector on its underside
   5 Mill-Max pins        <- soldered in the hat, pointing down
   5-pin Mill-Max 310 strip (riser) <- lifts the hat clear of the nice!nano
   Temper's J2 socket
 ```
 
-Approximate heights above Temper's PCB: hat underside ~5.8 mm, cover top ~11 mm. These depend on
+Approximate heights above Temper's PCB: hat underside ~5.8 mm, tray top ~10 mm. These depend on
 how deep the socket tails seat, so **measure** before you fit the bumper or pick the standoff length.
 
 It is held at three points:
 
 1. **J2 pins** (electrical, and the main support).
 2. **Temper's h2 standoff hole**, just south of J2: swap the bottom-plate screw there for an M2
-   male-female standoff the height of the hat's underside, then one M2 x 5 screw comes down through
-   the tray and the hat into it. The screw head sits in a counterbore and ends up hidden under the cover.
+   male-female standoff the height of the hat's underside, then one M2 x 6 screw comes down through
+   the tray and the hat into it. The screw head sits in a counterbore in the tray's top face.
 3. **A rubber bumper** under the hat, resting on the nice!nano's blank side (marked on the hat's
    bottom silkscreen), sized to the measured gap.
 
@@ -73,7 +74,7 @@ Measured from Temper's KiCad source, mirrored for the right half:
 ## FFC cable
 
 The cable runs from the TPS43's connector (underside of the pad, mounted at 45 degrees), lies flat
-in the 1.5 mm cavity, drops through the slot in the hat, and plugs into J2 (the FFC connector on the
+in the 2.1 mm cavity, drops through the slot in the hat, and plugs into J2 (the FFC connector on the
 hat's underside, Hirose FH12, contacts facing up). J2 is wired **pin N = TPS43 J1 pin N**, but
 whether a given cable joins pin 1 to pin 1 depends on its type and folds. The closest published
 build, the [SoflePlus2 trackpad](https://xcmkb-docs.gitbook.io/doc/user-manual/sofleplus2/trackpad-assembly)
@@ -104,9 +105,9 @@ See the Mouser.ca BOM in `BOM.md`. Summary:
 | | 1 | Azoteq TPS43-201A-S |
 | | 1 each | 6-pin 0.5 mm FFC, same-side and opposite-side, ~50 mm |
 | | 1 | M2 male-female standoff, length to suit (buy 5 and 6 mm) |
-| | 3 | M2 x 5 screws |
+| | 2 | M2 x 4 screws (west corners, blind holes in the tray) |
+| | 1 | M2 x 6 screw (h2 boss, from the top) |
 | | 1 | adhesive rubber bumper, ~2 mm tall |
-| | 1 | cover sheet 45.6 x 42.6 x 1.0 mm (acrylic, glass, or a copper-free FR4 PCB) |
 | | 1 | hat PCB (`fab/temper-tps43-floating-gerbers.zip`), printed tray |
 
 ### Ordering it assembled (JLCPCB)
@@ -137,21 +138,21 @@ Fitted for you: J2, R1, R2, R3 and C1. You do steps 2 onward below.
    solder both mounting tabs. Then R1, R2, R3, C1.
 2. **Hat pins:** push 5 Mill-Max pins through J1 from the underside, so they point down. To keep
    them straight, plug them into the 310 riser strip while soldering. Solder on the top side, then
-   **trim them flush**: the pad sits only 1.5 mm above that face.
-3. **Cover and pad:** peel the TPS43's liner and stick it centred on the cover sheet, touch side to
-   the cover. This bond is effectively permanent, so line it up first.
-4. **Cable:** plug the FFC into the TPS43, pass it through the hat's slot, plug it into J2. Ring it
-   out (above).
+   **trim them flush**: the pad sits only 2.1 mm above that face.
+3. **Pad into the tray:** peel the TPS43's liner and press the pad into the tray's pocket from
+   below, touch side against the skin. This bond is effectively permanent, so line it up first.
+4. **Cable and hat:** plug the FFC into the TPS43, pass it through the hat's slot, plug it into J2.
+   Ring it out (above). Screw the tray to the hat with two M2 x 4 from underneath (west corners,
+   self-tapping into the blind holes in the bosses). M2 x 5 would push through the skin.
 5. **Fit:** plug the riser into Temper's J2 socket and the hat into the riser. Measure the gap from
    the hat's underside to the nice!nano and to the top of Temper's h2 hole. Fit the standoff at h2 and
    the bumper.
-6. **Tray:** screw the tray to the hat with two M2 x 5 from underneath (west corners, self-tapping
-   into the bosses), then the third M2 x 5 from the top through the tray's h2 boss into the standoff.
-7. Drop the cover + pad into the tray. It rests on the ledge.
+6. **Third screw:** M2 x 6 from the top through the tray's h2 boss and the hat into the standoff.
 
-**Printing the tray:** upside down (top face on the bed), no supports, PLA or PETG, 0.2 mm layers.
-All dimensions are parameters at the top of the `.scad`: pad tolerance, cavity height, cover
-thickness. Re-export with `openscad -o tray/tps43_tray.stl tray/tps43_tray.scad`.
+**Printing the tray:** upside down (top face on the bed, so the skin is the first layer), no
+supports, PLA or PETG, 0.2 mm layers. All dimensions are parameters at the top of the `.scad`: pad
+tolerance, cavity height, skin thickness. Re-export with
+`openscad -o tray/tps43_tray.stl tray/tps43_tray.scad`.
 
 ## ZMK firmware
 
